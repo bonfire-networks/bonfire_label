@@ -9,14 +9,20 @@ defmodule Bonfire.Label.LiveHandler do
 
   def maybe_tag(current_user, object, tags, params) do
     if module_enabled?(Bonfire.Tag, current_user) do
-      Bonfire.Label.Labelling.run_epic(:label_object,
-        label: tags,
-        object: object,
-        text: params["html_body"],
-        urls: params["links"],
-        attrs: input_to_atoms(params),
-        current_user: current_user,
-        boundary: "public"
+      # `LabelObject` assigns its result to `:label`, so that is what the epic returns (the default `:page` is never assigned)
+      Bonfire.Label.Labelling.run_epic(
+        :label_object,
+        [
+          label: tags,
+          object: object,
+          text: params["html_body"],
+          urls: params["links"],
+          attrs: input_to_atoms(params),
+          current_user: current_user,
+          boundary: "public"
+        ],
+        Bonfire.Label.Labelling,
+        :label
       )
 
       # with {:ok, object_tagged} <-
