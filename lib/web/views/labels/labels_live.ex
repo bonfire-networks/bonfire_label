@@ -25,7 +25,7 @@ defmodule Bonfire.Label.Web.LabelsLive do
       with {:error, :not_found} <-
              Bonfire.Classify.Categories.get(id, [
                :default_incl_deleted,
-               current_user: current_user(socket)
+               current_user: current_user
              ]) do
         if id == label_category,
           do: Bonfire.Label.Labels.create(label_category, "Labels"),

@@ -57,11 +57,18 @@ defmodule Bonfire.Label.Labelling do
   def label_object(label, object, opts \\ [])
 
   def label_object(%{} = label, %{} = object, opts) do
-    # if Bonfire.Boundaries.can?(label, :label, object, opts) do
-    do_label(label, object, opts)
-    # else
-    #   error(l("Sorry, you cannot label this"))
-    # end
+    # instance admins may label anything (as they may delete anything); `skip_boundary_check: true` in the options is for callers that have checked already
+    if Bonfire.Boundaries.can?(
+         current_user(opts),
+         :label,
+         object,
+         Keyword.put_new(opts, :skip_boundary_check, :admins)
+       ) == true do
+      do_label(label, object, opts)
+    else
+      error(l("Sorry, you cannot label this"))
+      {:error, :not_permitted}
+    end
   end
 
   def label_object(label, object, opts) when is_binary(object) do
@@ -70,12 +77,12 @@ defmodule Bonfire.Label.Labelling do
              object,
              opts ++
                [
-                 current_user: label,
-                 #  verbs: [:label]
-                 verbs: [:read]
+                 verbs: [:label],
+                 skip_boundary_check: :admins
                ]
            ) do
-      label_object(label, object, opts ++ [skip_boundary_check: true])
+      # loading it with the `:label` verb (instance admins excepted) was the permission check, so it is not asked again
+      label_object(label, object, Keyword.put(opts, :skip_boundary_check, true))
     else
       _ ->
         error(l("Sorry, you cannot label this"))
@@ -122,7 +129,9 @@ defmodule Bonfire.Label.Labelling do
         ]
 
     # TODO: try to insert Tagged using changeset/transaction instead
-    with {:ok, object} <- Bonfire.Tag.tag_something(current_user(opts), object, label) do
+    # `label_object/3` has checked the `:label` permission, which is all labelling needs: it does not ask for `:tag`
+    with {:ok, object} <-
+           Bonfire.Tag.do_tag_something(current_user(opts), object, label, true) do
       if opts[:return] == :changeset do
         changeset(label, object, opts)
       else

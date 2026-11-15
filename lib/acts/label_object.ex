@@ -68,13 +68,23 @@ defmodule Bonfire.Label.Acts.LabelObject do
         # maybe_debug(epic, act, attrs, "Post attrs")
         # if attrs == %{}, do: maybe_debug(act, attrs, "empty attrs")
 
-        Bonfire.Label.Labelling.label_object(label, object,
-          return: :changeset,
-          current_user: current_user
-        )
-        |> Map.put(:action, :insert)
-        |> Epic.assign(epic, as, ...)
-        |> Work.add(:label)
+        case Bonfire.Label.Labelling.label_object(label, object,
+               return: :changeset,
+               current_user: current_user
+             ) do
+          %Changeset{} = changeset ->
+            changeset
+            |> Map.put(:action, :insert)
+            |> Epic.assign(epic, as, ...)
+            |> Work.add(:label)
+
+          # refused (eg. no `:label` permission on the object)
+          {:error, reason} ->
+            Epic.add_error(epic, act, reason)
+
+          other ->
+            Epic.add_error(epic, act, other)
+        end
     end
   end
 end
