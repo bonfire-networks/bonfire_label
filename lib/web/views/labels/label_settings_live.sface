@@ -1,0 +1,17 @@
+<main
+  data-id="label_settings"
+  class="flex flex-col gap-4 max-w-screen-md mx-3 mt-6 mb-4 md:mx-auto"
+>
+  <h1 class="text-xl font-medium">{@name}</h1>
+
+  {#if Bonfire.Classify.Appearance.can_edit?(current_user(@__context__), @category)}
+    <Bonfire.Classify.Web.AppearanceLive
+      id={"label_appearance_#{id(@category)}"}
+      category={@category}
+    />
+  {#else}
+    <p class="text-sm text-muted">{l("Sorry, you cannot edit this label.")}</p>
+  {/if}
+
+  <LinkLive to={"/labels/#{id(@category)}"} class="text-sm link">{l("Back to the label")}</LinkLive>
+</main>

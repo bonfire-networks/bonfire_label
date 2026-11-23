@@ -55,12 +55,9 @@ defmodule Bonfire.Label.Web.LabelsLive do
        object_type: nil,
        feed: nil,
        without_sidebar: false,
-       page_header_aside: [
-         {
-           Bonfire.Classify.Web.CategoryHeaderAsideLive,
-           [category: category]
-         }
-       ],
+       # the category hero already renders the header aside
+       page_header_aside: nil,
+       page_header_icon: page_header_icon(category, name),
        selected_tab: :timeline,
        tab_id: nil,
        #  custom_page_header:
@@ -90,6 +87,14 @@ defmodule Bonfire.Label.Web.LabelsLive do
          ]
        ]
      )}
+  end
+
+  @doc "The page header's icon: the one the label has picked (its settings loaded here: one query, none if already loaded), else nil, as before."
+  def page_header_icon(category, name) do
+    category = repo().maybe_preload(category, :settings)
+
+    if Bonfire.Classify.Appearance.icon(category),
+      do: %{id: id(category), object: category, src: nil, name: name}
   end
 
   def tab(selected_tab) do

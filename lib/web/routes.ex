@@ -30,6 +30,7 @@ defmodule Bonfire.Label.Web.Routes do
 
         live("/labels", LabelsLive)
         live("/labels/:id", LabelsLive)
+        live("/labels/:id/settings", LabelSettingsLive)
       end
 
       # pages only admins can view
