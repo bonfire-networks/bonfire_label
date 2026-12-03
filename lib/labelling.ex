@@ -30,29 +30,44 @@ defmodule Bonfire.Label.Labelling do
     Bonfire.Epics.run_epic(module, type, Keyword.put(options, :on, on))
   end
 
-  def labelled?(%{} = user, object),
-    do: Edges.exists?(__MODULE__, user, object, skip_boundary_check: true)
+  def labelled?(%{} = user, object) do
+    if edges = maybe_module(Edges),
+      do: edges.exists?(__MODULE__, user, object, skip_boundary_check: true),
+      else: false
+  end
 
   def count(filters \\ [], opts \\ [])
 
   def count(filters, opts) when is_list(filters) and is_list(opts) do
-    Edges.count(__MODULE__, filters, opts)
+    if edges = maybe_module(Edges), do: edges.count(__MODULE__, filters, opts), else: 0
   end
 
-  def count(%{} = user, object) when is_struct(object) or is_binary(object),
-    do: Edges.count_for_subject(__MODULE__, user, object, skip_boundary_check: true)
+  def count(%{} = user, object) when is_struct(object) or is_binary(object) do
+    if edges = maybe_module(Edges),
+      do: edges.count_for_subject(__MODULE__, user, object, skip_boundary_check: true),
+      else: 0
+  end
 
-  def count(object, _) when is_struct(object),
-    do: Edges.count(:label, object, skip_boundary_check: true)
+  def count(object, _) when is_struct(object) do
+    if edges = maybe_module(Edges),
+      do: edges.count(:label, object, skip_boundary_check: true),
+      else: 0
+  end
 
-  def date_last_labelled(%{} = user, object),
-    do: Edges.last_date(__MODULE__, user, object, skip_boundary_check: true)
+  def date_last_labelled(%{} = user, object) do
+    if edges = maybe_module(Edges),
+      do: edges.last_date(__MODULE__, user, object, skip_boundary_check: true)
+  end
 
-  def get(subject, object, opts \\ []),
-    do: Edges.get(__MODULE__, subject, object, opts)
+  def get(subject, object, opts \\ []) do
+    if edges = maybe_module(Edges),
+      do: edges.get(__MODULE__, subject, object, opts),
+      else: {:error, :not_found}
+  end
 
-  def get!(subject, object, opts \\ []),
-    do: Edges.get!(__MODULE__, subject, object, opts)
+  def get!(subject, object, opts \\ []) do
+    if edges = maybe_module(Edges), do: edges.get!(__MODULE__, subject, object, opts)
+  end
 
   def label_object(label, object, opts \\ [])
 
@@ -111,8 +126,10 @@ defmodule Bonfire.Label.Labelling do
   end
 
   defp do_label(%{} = label, %{} = object, opts \\ []) do
-    object = Objects.preload_creator(object)
-    object_creator = Objects.object_creator(object)
+    objects = maybe_module(Objects)
+    feeds = maybe_module(Feeds)
+    object = if objects, do: objects.preload_creator(object), else: object
+    object_creator = if objects, do: objects.object_creator(object)
 
     opts =
       opts ++
@@ -122,8 +139,8 @@ defmodule Bonfire.Label.Labelling do
           to_circles: [id(object_creator)],
           to_feeds:
             [outbox: label] ++
-              if(e(opts, :notify_creator, true),
-                do: Feeds.maybe_creator_notification(label, object_creator, opts),
+              if(feeds && e(opts, :notify_creator, true),
+                do: feeds.maybe_creator_notification(label, object_creator, opts),
                 else: []
               )
         ]
@@ -143,8 +160,12 @@ defmodule Bonfire.Label.Labelling do
           #   notify: true]
           # ])
 
-          Social.maybe_federate_and_gift_wrap_activity(label, labelled)
-          |> debug("maybe_federated the label (as a boost for now)")
+          if social = maybe_module(Social) do
+            social.maybe_federate_and_gift_wrap_activity(label, labelled)
+            |> debug("maybe_federated the label (as a boost for now)")
+          else
+            {:ok, labelled}
+          end
         end
       end
     end
@@ -153,10 +174,13 @@ defmodule Bonfire.Label.Labelling do
   def unlabel(labeler, labelled, opts \\ [])
 
   def unlabel(labeler, %{} = labelled, _opts) do
+    edges = maybe_module(Edges)
+    activities = maybe_module(Activities)
+
     # delete the Label
-    Edges.delete_by_both(labeler, Label, labelled)
+    if edges, do: edges.delete_by_both(labeler, Label, labelled)
     # delete the label activity & feed entries
-    Activities.delete_by_subject_verb_object(labeler, :label, labelled)
+    if activities, do: activities.delete_by_subject_verb_object(labeler, :label, labelled)
   end
 
   def unlabel(labeler, labelled, opts) when is_binary(labelled) do
@@ -200,7 +224,7 @@ defmodule Bonfire.Label.Labelling do
   end
 
   defp query_base(filters, opts) do
-    Edges.query_parent(Label, filters, opts)
+    if edges = maybe_module(Edges), do: edges.query_parent(Label, filters, opts)
 
     # |> proload(edge: [
     #   # subject: {"labeler_", [:profile, :character]},
@@ -217,11 +241,14 @@ defmodule Bonfire.Label.Labelling do
   end
 
   defp changeset(labeler, labelled, opts) do
-    Edges.changeset_without_caretaker(Label, labeler, :label, labelled, opts)
+    if edges = maybe_module(Edges),
+      do: edges.changeset_without_caretaker(Label, labeler, :label, labelled, opts)
   end
 
   defp create(labeler, labelled, opts) do
-    Edges.insert(Label, labeler, :label, labelled, opts)
+    if edges = maybe_module(Edges),
+      do: edges.insert(Label, labeler, :label, labelled, opts),
+      else: {:error, :not_found}
   end
 
   def ap_publish_activity(subject, :delete, label) do
