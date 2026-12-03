@@ -26,4 +26,10 @@ defmodule Bonfire.Label.Web.NewLabelLive do
 
   def smart_input_icon(_), do: "ph:tag-duotone"
   def smart_input_label(_), do: l("Label")
+
+  @doc "Whether the composer offers Label as a type: off unless the instance switches it on. Read on every composer render, so from Config (one key), where instance settings are mirrored."
+  def smart_input_tray? do
+    require Bonfire.Common.Config
+    Bonfire.Common.Config.get([__MODULE__, :in_composer], false) == true
+  end
 end
