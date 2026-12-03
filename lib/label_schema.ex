@@ -22,7 +22,6 @@ defmodule Bonfire.Label.Migration do
   @moduledoc false
   import Ecto.Migration
   import Needle.Migration
-  import Bonfire.Data.Edges.EdgeTotal.Migration
   alias Bonfire.Label
 
   def migrate_label_view(), do: migrate_virtual(Label)

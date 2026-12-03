@@ -15,7 +15,6 @@ defmodule Bonfire.Label.Acts.LabelObject do
   alias Bonfire.Ecto.Acts.Work
   # alias Bonfire.Epics.Act
   alias Bonfire.Epics.Epic
-  alias Bonfire.Label
 
   alias Ecto.Changeset
   use Arrows
@@ -73,10 +72,14 @@ defmodule Bonfire.Label.Acts.LabelObject do
                current_user: current_user
              ) do
           %Changeset{} = changeset ->
-            changeset
-            |> Map.put(:action, :insert)
-            |> Epic.assign(epic, as, ...)
-            |> Work.add(:label)
+            epic =
+              changeset
+              |> Map.put(:action, :insert)
+              |> Epic.assign(epic, as, ...)
+
+            if work = Bonfire.Common.Extend.maybe_module(Work),
+              do: work.add(epic, :label),
+              else: epic
 
           # refused (eg. no `:label` permission on the object)
           {:error, reason} ->

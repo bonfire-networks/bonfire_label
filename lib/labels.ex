@@ -1,6 +1,5 @@
 defmodule Bonfire.Label.Labels do
   use Bonfire.Common.Config
-  alias Bonfire.Common.Utils
   alias Bonfire.Common.Enums
   # import Untangle
 

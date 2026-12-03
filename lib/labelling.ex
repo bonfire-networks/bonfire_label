@@ -3,8 +3,6 @@ defmodule Bonfire.Label.Labelling do
   alias Bonfire.Label
   # alias Bonfire.Boundaries.Verbs
 
-  alias Bonfire.Epics.Epic
-
   alias Bonfire.Social.Activities
   alias Bonfire.Social.Edges
   alias Bonfire.Social.Feeds

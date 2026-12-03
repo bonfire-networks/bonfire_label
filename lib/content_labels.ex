@@ -3,7 +3,7 @@ defmodule Bonfire.Label.ContentLabels do
 
   def parent_label_id, do: "1ABE1SF0RC0NTENTM0DERAT10N"
 
-  def can_label?(context, object, object_boundary \\ nil) do
+  def can_label?(context, _object, _object_boundary \\ nil) do
     # && Types.object_type(object) == Bonfire.Data.Social.Post
     Bonfire.Boundaries.can?(context, :mediate, :instance)
   end
