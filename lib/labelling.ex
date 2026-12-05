@@ -123,7 +123,7 @@ defmodule Bonfire.Label.Labelling do
     |> Enum.each(&label_object(&1, object, opts))
   end
 
-  defp do_label(%{} = label, %{} = object, opts \\ []) do
+  defp do_label(%{} = label, %{} = object, opts) do
     objects = maybe_module(Objects)
     feeds = maybe_module(Feeds)
     object = if objects, do: objects.preload_creator(object), else: object
