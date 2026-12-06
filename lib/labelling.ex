@@ -129,7 +129,13 @@ defmodule Bonfire.Label.Labelling do
   defp do_label(%{} = label, %{} = object, opts) do
     objects = maybe_module(Objects)
     feeds = maybe_module(Feeds)
-    object = if objects, do: objects.preload_creator(object), else: object
+
+    # an incoming label (`local: false`) asks whether the creator federates, which reads their settings
+    object =
+      if objects,
+        do: objects.preload_creator(object, creator_settings: opts[:local] == false),
+        else: object
+
     object_creator = if objects, do: objects.object_creator(object)
 
     opts =
