@@ -1,0 +1,98 @@
+#: lib/web/components/modal/content_label_live.sface:56
+#, elixir-autogen, elixir-format
+msgid "Add links/references (up to 3)"
+msgstr ""
+
+#: lib/web/views/labels/label_settings_live.sface:16
+#, elixir-autogen, elixir-format
+msgid "Back to the label"
+msgstr ""
+
+#: lib/web/components/new_label/new_label_live.sface:37
+#, elixir-autogen, elixir-format
+msgid "Create"
+msgstr ""
+
+#: lib/web/components/new_label/new_label_live.sface:40
+#, elixir-autogen, elixir-format
+msgid "Define a label"
+msgstr ""
+
+#: extensions/bonfire_label/lib/labelling.ex:1
+#, elixir-autogen, elixir-format
+msgid "Delete this label"
+msgstr ""
+
+#: lib/web/components/new_label/new_label_live.sface:50
+#, elixir-autogen, elixir-format
+msgid "Describe the label..."
+msgstr ""
+
+#: lib/web/components/new_label/new_label_live.ex:28
+#, elixir-autogen, elixir-format
+msgid "Label"
+msgstr ""
+
+#: lib/web/views/labels/label_settings_live.ex:13
+#, elixir-autogen, elixir-format
+msgid "Label settings"
+msgstr ""
+
+#: lib/web/components/modal/content_label_live.sface:4
+#: lib/web/components/modal/content_label_live.sface:83
+#: lib/web/components/modal/content_label_live.sface:86
+#, elixir-autogen, elixir-format
+msgid "Label this post"
+msgstr ""
+
+#: lib/web/components/modal/content_label_live.sface:44
+#, elixir-autogen, elixir-format
+msgid "Provide some objective context"
+msgstr ""
+
+#: lib/web/components/modal/content_label_live.sface:77
+#, elixir-autogen, elixir-format
+msgid "Publish the label"
+msgstr ""
+
+#: lib/labelling.ex:120
+#, elixir-autogen, elixir-format
+msgid "Sorry, could not find the desired label"
+msgstr ""
+
+#: lib/web/views/labels/label_settings_live.sface:13
+#, elixir-autogen, elixir-format
+msgid "Sorry, you cannot edit this label."
+msgstr ""
+
+#: lib/labelling.ex:85
+#: lib/labelling.ex:104
+#, elixir-autogen, elixir-format
+msgid "Sorry, you cannot label this"
+msgstr ""
+
+#: lib/web/label_live_handler.ex:55
+#, elixir-autogen, elixir-format
+msgid "Tagged!"
+msgstr ""
+
+#: lib/web/components/modal/content_label_live.sface:15
+#, elixir-autogen, elixir-format
+msgid "The description and links will be publicly visible, be precise and ensure to add only relevant information."
+msgstr ""
+
+#: lib/web/components/new_label/new_label_live.sface:45
+#, elixir-autogen, elixir-format
+msgid "Type the label name..."
+msgstr ""
+
+#: lib/web/views/labels/labels_live.ex:48
+#: lib/web/views/labels/labels_live.ex:48
+#, elixir-autogen, elixir-format
+msgid "Untitled topic"
+msgstr ""
+
+#: extensions/bonfire_label/lib/labelling.ex:1
+#, elixir-autogen, elixir-format
+msgid "label"
+msgstr ""
